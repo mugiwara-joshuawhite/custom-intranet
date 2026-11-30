@@ -76,12 +76,14 @@ control MyIngress(inout headers hdr, inout metadata meta,
     action forward(port_t port) {
         /* YOUR TASK: send the frame out `port` only. The output port is
          * standard_metadata.egress_spec. */
+         standard_metadata.egress_spec = port;  // Set output port to 'port' 
     }
 
     action flood() {
         /* YOUR TASK: send the frame to every host port. The controller made
          * multicast group FLOOD_GROUP hold every port; a frame joins it by
          * setting standard_metadata.mcast_grp. */
+         standard_metadata.mcast_grp = FLOOD_GROUP; // set mcast ports to flood group (all ports)?
     }
 
     /* Destination MAC -> the port it was learned on. */

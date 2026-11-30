@@ -74,7 +74,10 @@ parser MyParser(packet_in packet, out headers hdr, inout metadata meta,
         /* YOUR TASK: week 11's rule, "the outer header names what is inside".
          * When the IPv4 protocol field is PROTO_GRE (47), go to parse_gre;
          * otherwise accept. Use transition select(hdr.ipv4.protocol). */
-        transition accept;
+        transition select(hdr.ipv4.protocol) {
+            PROTO_GRE: parse_gre;
+            default: accept;
+        }
     }
     state parse_gre {
         packet.extract(hdr.gre);
@@ -114,6 +117,16 @@ control MyIngress(inout headers hdr, inout metadata meta,
          *    protocol PROTO_GRE, srcAddr local, dstAddr remote.
          * 4. Set the Ethernet source to my_mac and destination to next_hop_mac,
          *    and leave by `port` (standard_metadata.egress_spec). */
+         // 1.
+         hdr.inner_ipv4 = hdr.ipv4;
+         hdr.inner_ipv4.ttl = hdr.inner_ipv4.ttl - 1;   // decrement ttl
+         // 2.
+         hdr.gre.setValid();
+         hdr.gre.checksumPresent = 0;
+         hdr.gre.reserved0 = 0;
+         hdr.gre.version = 0;
+         hdr.gre.protocolType = TYPE_IPV4;
+         // Dominick does 3 and 4
     }
 
     /* Out of the tunnel: the inner packet becomes the only packet. */

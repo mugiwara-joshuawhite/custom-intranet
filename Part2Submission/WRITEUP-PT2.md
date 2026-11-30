@@ -30,10 +30,15 @@ It leaves the switch out of port 0 so that it goes to h1 and the
 controller writes that h3 is behind port 3.
 
 ### 2. Which ports carried the ARP request, and which carried the reply? Name the packet numbers and files. Compare with your prediction in answer 1, and explain each difference or why the prediction held. Which line of the controller's log made the reply go to one port only?
+\<Joshua will answer this when Dominick finishes his work>
 
 ### 3. Is it the same? Compare the bridge's captures with your switch's: are the same frames on the same ports? Then name one difference in how the two work, even where the wire looks the same. linux.sh turns two things off; say what they are and why a Linux bridge sends packets your P4 switch never does. 
+\<Joshua will answer this when Dominick finishes his work>
 
 ### 4. Name one situation where this switch would not work as expected, and explain why.
+If a host were to switch ports, then frames would no longer go to the
+host as the switch would attempt to send frames to the old port, which
+it falsely believes is where the host lives.
 
 ### 5. A sends a ping to B with TTL 64. If the packet that leaves port 1 what are its outer source and destination, its protocol number, its inner source and destination, and both TTLs. How many bytes longer it is than the packet A sent, and the largest inner packet that fits through a 1500-byte link. Compare this to what you get after you run the code.
 

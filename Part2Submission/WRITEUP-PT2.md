@@ -41,6 +41,12 @@ host as the switch would attempt to send frames to the old port, which
 it falsely believes is where the host lives.
 
 ### 5. A sends a ping to B with TTL 64. If the packet that leaves port 1 what are its outer source and destination, its protocol number, its inner source and destination, and both TTLs. How many bytes longer it is than the packet A sent, and the largest inner packet that fits through a 1500-byte link. Compare this to what you get after you run the code.
+Prediction (written before the tunnel code was run). The packet leaving port 1 has:
+- Outer source 203.0.113.1, outer destination 198.51.100.2, protocol number 47 (GRE)
+- Inner source 10.1.0.5, inner destination 10.2.0.9
+- Outer TTL 64 (set by the tunnel end), inner TTL 63 (R1 forwards the inner packet one hop)
+
+It is 24 bytes longer than the packet A sent: a 20-byte outer IPv4 header plus a 4-byte GRE header. The largest inner IPv4 packet that fits through a 1500-byte link is 1500 - 24 = 1476 bytes.
 
 ### 6. For one packet into the tunnel and one out of it, give the outer and inner source and destination and both TTLs, with packet numbers. Compare them with answer 5, and explain each difference or why the prediction held. Which bytes did the tunnel add, and where in the packet are they?
 

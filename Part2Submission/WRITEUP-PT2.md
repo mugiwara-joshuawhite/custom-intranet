@@ -81,7 +81,7 @@ A large packet would be lost. If A sends an IPv4 packet bigger than 1476 bytes, 
 
 ## AI Use & Verification Record (Dominick)
 
-**Tool and task delegated:** Claude Code (Claude Sonnet 5.5). I asked it to write my half of the assignment: `switching.MyIngress.apply`, `switching.MyEgress.apply`, steps 3 and 4 of `tunnel.MyIngress.encap()`, `tunnel.MyIngress.decap()` and the answers to questions 5 to 8.
+**Tool and task delegated:** Claude Code (Claude Sonnet 5.5). I used it for assistance with my half of the assignment: it wrote the first version of `switching.MyIngress.apply`, `switching.MyEgress.apply`, steps 3 and 4 of `tunnel.MyIngress.encap()`, `tunnel.MyIngress.decap()` and the answers to questions 5 to 8. I reviewed all of the code and answers and made sure they were correct before using them.
 
 **Consequential suggestion:** In `decap()`, copy the inner header into `hdr.ipv4` but do not lower the TTL there, because the `forward` action that runs next already lowers it. I used this as suggested. Lowering it in both places would take 2 off the TTL at one hop. Claude also wrote answer 5 and committed it before running the tunnel, and I kept that order, since the assignment wants the prediction as first written.
 

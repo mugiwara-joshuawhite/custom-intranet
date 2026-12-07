@@ -81,12 +81,12 @@ A large packet would be lost. If A sends an IPv4 packet bigger than 1476 bytes, 
 
 ## AI Use & Verification Record (Dominick)
 
-**Tool and task delegated:** Claude Code (Claude Sonnet 5.5). I asked it to do my share of part 2. It wrote `switching.MyIngress.apply`, `switching.MyEgress.apply`, steps 3 and 4 of `tunnel.MyIngress.encap()` and `tunnel.MyIngress.decap()`, drafted answers 5 to 8, and ran the tests and captures.
+**Tool and task delegated:** Claude Code (Claude Sonnet 5.5). I asked it to write my half of the assignment: `switching.MyIngress.apply`, `switching.MyEgress.apply`, steps 3 and 4 of `tunnel.MyIngress.encap()`, `tunnel.MyIngress.decap()` and the answers to questions 5 to 8.
 
-**Consequential suggestion:** `decap()` copies the inner header into `hdr.ipv4` without lowering the TTL, because the `forward` action that runs next already lowers it. Lowering it in both places would take 2 off the TTL at one hop. This was used as written.
+**Consequential suggestion:** In `decap()`, copy the inner header into `hdr.ipv4` but do not lower the TTL there, because the `forward` action that runs next already lowers it. I used this as suggested. Lowering it in both places would take 2 off the TTL at one hop. Claude also wrote answer 5 and committed it before running the tunnel, and I kept that order, since the assignment wants the prediction as first written.
 
-**How it was verified:** In the course container, `make test` and `make linux` passed 4 of 4 in `2-switching/` and 3 of 3 in `2-tunnel/`. Answer 5 was committed before the tunnel code was run. Answers 6 and 7 were taken from the captures in `build/pcaps/` and `build/pcaps-linux/`.
+**How it was verified:** I had Claude run `make test` and `make linux` in the course container, using the branch with Josh's code from `main` plus my changes. All 4 switching tests and all 3 tunnel tests passed, on both my P4 code and Linux. Answer 6 was checked against the packets in `build/pcaps/`, and answer 7 against one tunnel packet from each of `build/pcaps/` and `build/pcaps-linux/`, where only the identification and header checksum differ.
 
-**Limitation encountered:** Docker Desktop's engine did not start at first and had to be restarted before anything could be tested. The tests send no packet near 1500 bytes, so the 1476-byte limit in answers 5 and 8 is worked out by arithmetic and was not tested.
+**Limitation encountered:** Docker Desktop did not start properly and had to be restarted before Claude could run any tests. The tests also send no packet near 1500 bytes, so the 1476-byte limit in answers 5 and 8 comes from arithmetic and was not tested. Claude cannot see the assignment's grading, so it cannot tell whether the answers are what the instructor expects.
 
-**Decisions I retained:** The split of work with Josh, having Claude work on a separate branch (`dominick-pt2`), and when to merge it.
+**Decisions I retained:** The split of work with Josh (he did questions 1 to 4, `forward()`, `flood()`, the tunnel parser and steps 1 and 2 of `encap()`; I did the rest). My code and answers go on my own branch, not `main`, until I decide to merge.

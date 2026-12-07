@@ -11,7 +11,7 @@ test:
 	python3 $(UTILS)/ptfrun.py $(P4) --ports $(PORTS) --setup "$(SETUP)"
 
 linux:
-	python3 $(UTILS)/ptfrun.py $(P4) --ports $(PORTS) --linux "sh linux.sh"
+	python3 $(UTILS)/ptfrun.py $(P4) --ports $(PORTS) --linux "/bin/sh linux.sh"
 
 clean:
 	rm -rf build

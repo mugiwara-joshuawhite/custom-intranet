@@ -30,10 +30,23 @@ It leaves the switch out of port 0 so that it goes to h1 and the
 controller writes that h3 is behind port 3.
 
 ### 2. Which ports carried the ARP request, and which carried the reply? Name the packet numbers and files. Compare with your prediction in answer 1, and explain each difference or why the prediction held. Which line of the controller's log made the reply go to one port only?
-\<Joshua will answer this when Dominick finishes his work>
+All ports carried the ARP request in some way, and only port 2 replied.
+I see in veth0_in.pcap that h1 sends an ARP request out of port 0 to the broadcast,
+in veth0_out.pcap, h3 sending an ARP request out of port 2 to the broadcast,
+in veth2_out.pcap, both of those requests together,
+in veth4_in.pcap, h3's request and reply
+in veth4_out.pcap, h1's request.
+What I forgot in question 1 is that h1 is not the only one sending an ARP request. h3 is also sending one, but only h3 responds because h1 doesn't need to respond once h3 responds.
+It was `learned 00:00:00:00:00:03 on port 2` that made the reply go to one port only.
 
 ### 3. Is it the same? Compare the bridge's captures with your switch's: are the same frames on the same ports? Then name one difference in how the two work, even where the wire looks the same. linux.sh turns two things off; say what they are and why a Linux bridge sends packets your P4 switch never does. 
-\<Joshua will answer this when Dominick finishes his work>
+Note - I am the one who came with the `make linux` issue on Monday. I asked my partner to send his `make linux` output to do this.
+In veth0.pcap, h3 and h1 send ARP requests, with h3 responding
+veth2.pcap has both requests
+veth4.pcap also has both requests, with h3 responding.
+So no, they are not the same. h1 does not reply.
+One difference in how they work is in how ports are learned. Linux bridge can learn within the kernel while a switch must send a copy to a controller to learn a port.
+linux.sh turns off IPv6 and multicast on the bridge, which disallows it from sending IPv6 messages and from tracking multicast group membership. A Linux bridge sends packages the P4 switch never does is because it has a full network stack, while the P4 program only parses and forwards.
 
 ### 4. Name one situation where this switch would not work as expected, and explain why.
 If a host were to switch ports, then frames would no longer go to the
@@ -78,6 +91,9 @@ Identification is only used to put the fragments of one packet back together. Th
 
 ### 8. Name one situation where this tunnel would not work as expected, and explain why.
 A large packet would be lost. If A sends an IPv4 packet bigger than 1476 bytes, adding 24 bytes makes the outer packet bigger than a 1500-byte link can carry. This switch never checks the size, does not fragment, sets don't fragment on the outer header, and sends A no ICMP "fragmentation needed" message. The link drops the packet and A never learns to send smaller ones, so small packets such as pings work while large transfers stall.
+
+## Successful `make test` run in 2-switching
+![alt text](switchingmaketest_success.png)
 
 ## AI Use & Verification Record (Dominick)
 

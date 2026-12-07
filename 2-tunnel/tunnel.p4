@@ -126,7 +126,22 @@ control MyIngress(inout headers hdr, inout metadata meta,
          hdr.gre.reserved0 = 0;
          hdr.gre.version = 0;
          hdr.gre.protocolType = TYPE_IPV4;
-         // Dominick does 3 and 4
+         // 3. (inner_ipv4 is already a copy, so hdr.ipv4 can be overwritten)
+         hdr.ipv4.version = 4;
+         hdr.ipv4.ihl = 5;
+         hdr.ipv4.diffserv = 0;
+         hdr.ipv4.totalLen = hdr.inner_ipv4.totalLen + 24;
+         hdr.ipv4.identification = 0;
+         hdr.ipv4.flags = 2;
+         hdr.ipv4.fragOffset = 0;
+         hdr.ipv4.ttl = 64;
+         hdr.ipv4.protocol = PROTO_GRE;
+         hdr.ipv4.srcAddr = local;
+         hdr.ipv4.dstAddr = remote;
+         // 4.
+         hdr.ethernet.srcAddr = my_mac;
+         hdr.ethernet.dstAddr = next_hop_mac;
+         standard_metadata.egress_spec = port;
     }
 
     /* Out of the tunnel: the inner packet becomes the only packet. */
@@ -134,6 +149,9 @@ control MyIngress(inout headers hdr, inout metadata meta,
         /* YOUR TASK: unwrap, as R2 did. Copy hdr.inner_ipv4 into hdr.ipv4 so
          * the inner packet becomes the only packet, then make hdr.inner_ipv4
          * and hdr.gre invalid (setInvalid) so the deparser does not emit them. */
+        hdr.ipv4 = hdr.inner_ipv4;  // forward() lowers the TTL afterwards
+        hdr.inner_ipv4.setInvalid();
+        hdr.gre.setInvalid();
     }
 
     action forward(port_t port, macAddr_t my_mac, macAddr_t host_mac) {

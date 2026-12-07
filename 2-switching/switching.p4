@@ -97,6 +97,8 @@ control MyIngress(inout headers hdr, inout metadata meta,
     apply {
         /* YOUR TASK, in week 4's order: first learn the source (apply
          * `learned`), then decide where the frame goes (apply `mac_table`). */
+        learned.apply();
+        mac_table.apply();
     }
 }
 
@@ -112,6 +114,9 @@ control MyEgress(inout headers hdr, inout metadata meta,
          * one the frame came in on. Drop that copy: compare
          * standard_metadata.egress_port with standard_metadata.ingress_port,
          * and use mark_to_drop(standard_metadata). */
+        if (standard_metadata.egress_port == standard_metadata.ingress_port) {
+            mark_to_drop(standard_metadata);
+        }
     }
 }
 

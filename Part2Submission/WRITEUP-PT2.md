@@ -78,3 +78,15 @@ Identification is only used to put the fragments of one packet back together. Th
 
 ### 8. Name one situation where this tunnel would not work as expected, and explain why.
 A large packet would be lost. If A sends an IPv4 packet bigger than 1476 bytes, adding 24 bytes makes the outer packet bigger than a 1500-byte link can carry. This switch never checks the size, does not fragment, sets don't fragment on the outer header, and sends A no ICMP "fragmentation needed" message. The link drops the packet and A never learns to send smaller ones, so small packets such as pings work while large transfers stall.
+
+## AI Use & Verification Record (Dominick)
+
+**Tool and task delegated:** Claude Code (Claude Sonnet 5.5). I asked it to do my share of part 2. It wrote `switching.MyIngress.apply`, `switching.MyEgress.apply`, steps 3 and 4 of `tunnel.MyIngress.encap()` and `tunnel.MyIngress.decap()`, drafted answers 5 to 8, and ran the tests and captures.
+
+**Consequential suggestion:** `decap()` copies the inner header into `hdr.ipv4` without lowering the TTL, because the `forward` action that runs next already lowers it. Lowering it in both places would take 2 off the TTL at one hop. This was used as written.
+
+**How it was verified:** In the course container, `make test` and `make linux` passed 4 of 4 in `2-switching/` and 3 of 3 in `2-tunnel/`. Answer 5 was committed before the tunnel code was run. Answers 6 and 7 were taken from the captures in `build/pcaps/` and `build/pcaps-linux/`.
+
+**Limitation encountered:** Docker Desktop's engine did not start at first and had to be restarted before anything could be tested. The tests send no packet near 1500 bytes, so the 1476-byte limit in answers 5 and 8 is worked out by arithmetic and was not tested.
+
+**Decisions I retained:** The split of work with Josh, having Claude work on a separate branch (`dominick-pt2`), and when to merge it.
